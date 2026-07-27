@@ -99,9 +99,19 @@ tensorboard/
 models/checkpoints/**
 models/trained/**
 models/metadata/**
+models/backups/**
 !models/checkpoints/.gitkeep
 !models/trained/.gitkeep
 !models/metadata/.gitkeep
+
+# Track the active production release so Render/Vercel backends can boot
+# without a separate object-storage download (school / demo deploys).
+!models/v1.3.keras
+!models/metadata/v1.3.json
+!models/metadata/active.json
+
+# Packaged model bundles (regenerate with scripts/package_production_model.py)
+artifacts/
 
 # Datasets (keep directory structure)
 data/raw/**

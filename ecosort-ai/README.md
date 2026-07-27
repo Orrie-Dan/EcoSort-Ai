@@ -219,6 +219,37 @@ Full tables, CSV/HTML reports, and interpretation: [`reports/metrics/LOCUST_RESU
 
 ---
 
+## Cloud deploy (Render + Vercel)
+
+### Backend (Render)
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `ecosort-ai` |
+| Runtime | Python **3.11** (`PYTHON_VERSION=3.11.11`) |
+| Build | `pip install -r requirements-api.txt` |
+| Start | `bash scripts/start_api.sh` |
+
+Production weights (`models/v1.3.keras` + metadata) are tracked for demo deploys. If you keep weights out of git, package and host them instead:
+
+```bash
+python scripts/package_production_model.py
+# upload artifacts/ecosort_production_bundle.zip, then set on Render:
+# MODEL_BUNDLE_URL=<public-zip-url>
+```
+
+Also set `CORS_ORIGINS` to include your Vercel URL.
+
+### Frontend (Vercel)
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `ecosort-ai/frontend` |
+| Framework | Vite |
+| Env | `VITE_API_URL=https://<your-render-service>.onrender.com` |
+
+---
+
 ## Roadmap remaining
 
 | Item | Status |

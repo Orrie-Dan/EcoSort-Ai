@@ -1,0 +1,6 @@
+{
+  "version": "v1.3",
+  "model_path": "models/v1.3.keras",
+  "metadata_path": "models/metadata/v1.3.json",
+  "updated_at_utc": "2026-07-24T13:15:58.941769+00:00"
+}

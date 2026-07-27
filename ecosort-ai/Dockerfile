@@ -25,8 +25,11 @@ RUN pip install --upgrade pip && pip install -r requirements-api.txt
 COPY . .
 
 # Ensure expected runtime directories exist
-RUN mkdir -p data/uploads models/trained logs reports/metrics reports/figures
+RUN mkdir -p data/uploads models/trained models/metadata logs reports/metrics reports/figures
+
+RUN chmod +x scripts/start_api.sh
 
 EXPOSE 8000
 
-CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Fetches model from MODEL_* URLs when artifacts are absent, then serves the API.
+CMD ["bash", "scripts/start_api.sh"]

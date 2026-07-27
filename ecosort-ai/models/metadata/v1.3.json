@@ -1,0 +1,180 @@
+{
+  "model_name": "EfficientNetB0",
+  "framework": "tensorflow-2.21.0",
+  "class_names": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash"
+  ],
+  "num_classes": 6,
+  "input_dimensions": [
+    224,
+    224,
+    3
+  ],
+  "preprocess_config": {
+    "image_size": 224,
+    "resize_mode": "stretch",
+    "normalize_mode": "unit",
+    "output_channels": 3
+  },
+  "metrics": {
+    "accuracy": 0.8552631578947368,
+    "precision_macro": 0.8527684558224925,
+    "recall_macro": 0.821419067590495,
+    "f1_macro": 0.8324864733999457,
+    "precision_weighted": 0.8585108403280959,
+    "recall_weighted": 0.8552631578947368,
+    "f1_weighted": 0.8534981374860672
+  },
+  "classification_report": {
+    "cardboard": {
+      "precision": 0.9259259259259259,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.8771929824561403,
+      "support": 60.0
+    },
+    "glass": {
+      "precision": 0.9076923076923077,
+      "recall": 0.7763157894736842,
+      "f1-score": 0.8368794326241135,
+      "support": 76.0
+    },
+    "metal": {
+      "precision": 0.8208955223880597,
+      "recall": 0.8870967741935484,
+      "f1-score": 0.8527131782945736,
+      "support": 62.0
+    },
+    "paper": {
+      "precision": 0.8415841584158416,
+      "recall": 0.9550561797752809,
+      "f1-score": 0.8947368421052632,
+      "support": 89.0
+    },
+    "plastic": {
+      "precision": 0.8205128205128205,
+      "recall": 0.8767123287671232,
+      "f1-score": 0.847682119205298,
+      "support": 73.0
+    },
+    "trash": {
+      "precision": 0.8,
+      "recall": 0.6,
+      "f1-score": 0.6857142857142857,
+      "support": 20.0
+    },
+    "accuracy": 0.8552631578947368,
+    "macro avg": {
+      "precision": 0.8527684558224925,
+      "recall": 0.821419067590495,
+      "f1-score": 0.8324864733999457,
+      "support": 380.0
+    },
+    "weighted avg": {
+      "precision": 0.8585108403280959,
+      "recall": 0.8552631578947368,
+      "f1-score": 0.8534981374860672,
+      "support": 380.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      50,
+      0,
+      0,
+      8,
+      0,
+      2
+    ],
+    [
+      0,
+      59,
+      7,
+      2,
+      8,
+      0
+    ],
+    [
+      2,
+      2,
+      55,
+      0,
+      3,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      85,
+      1,
+      1
+    ],
+    [
+      0,
+      4,
+      3,
+      2,
+      64,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      4,
+      2,
+      12
+    ]
+  ],
+  "train_seconds": 444.9907811000012,
+  "history": {
+    "accuracy": [
+      0.5219347476959229,
+      0.7823396921157837,
+      0.8335208296775818
+    ],
+    "loss": [
+      1.3211785554885864,
+      0.702109158039093,
+      0.48412075638771057
+    ],
+    "val_accuracy": [
+      0.7361477613449097,
+      0.8047493696212769,
+      0.8416886329650879
+    ],
+    "val_loss": [
+      0.7588908672332764,
+      0.5200095772743225,
+      0.4307052195072174
+    ],
+    "learning_rate": [
+      9.999999747378752e-05,
+      9.999999747378752e-05,
+      9.999999747378752e-05
+    ],
+    "train_seconds": 444.9907811000012,
+    "config": {
+      "epochs": 3,
+      "batch_size": 16,
+      "learning_rate": 0.0001,
+      "seed": 42,
+      "early_stopping_patience": 2,
+      "reduce_lr_patience": 1,
+      "use_augmentation": true
+    }
+  },
+  "training_date_utc": "2026-07-24T13:15:58.883910+00:00",
+  "retrain_job_id": "505d9804-5cf6-4a77-8664-3c5b4a2af0d2",
+  "selection_reason": "Promoted by retraining acceptance criteria.",
+  "previous_model_version": "v1.2",
+  "model_version": "v1.3",
+  "model_path": "models/v1.3.keras",
+  "is_active": true,
+  "promoted_at_utc": "2026-07-24T13:15:58.932776+00:00"
+}
