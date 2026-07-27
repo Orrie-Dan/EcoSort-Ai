@@ -86,11 +86,9 @@ class EcoSortUser(HttpUser):
                 except ValueError:
                     response.failure("predict returned non-JSON body")
                     return
-                if "predicted_class" not in payload and "class_name" not in payload:
-                    # Accept either schema field used by the API response model.
-                    if "prediction" not in payload:
-                        response.failure(f"unexpected predict payload keys={list(payload)[:8]}")
-                        return
+                if "prediction" not in payload:
+                    response.failure(f"unexpected predict payload keys={list(payload)[:8]}")
+                    return
                 response.success()
 
     @task(1)

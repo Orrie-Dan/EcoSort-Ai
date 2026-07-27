@@ -7,11 +7,19 @@ __pycache__
 .gitignore
 frontend/node_modules
 frontend/dist
+frontend
 notebooks
 .pytest_cache
 .mypy_cache
 .ipynb_checkpoints
 logs
-reports/figures
+reports
 *.md
 .env
+# Data & weights are bind-mounted at runtime — keep the image lean.
+data/raw
+data/processed
+data/uploads
+models/*.keras
+models/checkpoints
+models/trained

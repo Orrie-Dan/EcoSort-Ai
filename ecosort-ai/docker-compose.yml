@@ -29,6 +29,8 @@ services:
       - ./models:/app/models
       - ./logs:/app/logs
       - ./reports:/app/reports
+      # Live source mount so predictor/load fixes apply without a full rebuild.
+      - ./src:/app/src
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]

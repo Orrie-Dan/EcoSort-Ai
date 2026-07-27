@@ -12,6 +12,7 @@ def build_transfer_model(
     input_shape: tuple[int, int, int] = (224, 224, 3),
     dropout_rate: float = 0.3,
     trainable_base: bool = False,
+    weights: str | None = "imagenet",
 ) -> keras.Model:
     """Build an EfficientNetB0 classifier with a custom head.
 
@@ -24,6 +25,7 @@ def build_transfer_model(
         input_shape: Input tensor shape matching preprocessing.
         dropout_rate: Dropout before the final dense layer.
         trainable_base: If False, freeze the EfficientNet backbone.
+        weights: Backbone weights (``\"imagenet\"`` or ``None`` for random).
 
     Returns:
         An uncompiled Keras model with softmax outputs.
@@ -33,7 +35,7 @@ def build_transfer_model(
 
     base_model = EfficientNetB0(
         include_top=False,
-        weights="imagenet",
+        weights=weights,
         input_shape=input_shape,
         pooling="avg",
     )

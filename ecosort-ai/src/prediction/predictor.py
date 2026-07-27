@@ -74,7 +74,7 @@ class WastePredictor:
                 info.version,
                 info.model_path,
             )
-            model = keras.models.load_model(info.model_path)
+            model = self._load_keras_model(info.model_path, metadata)
 
             self._model = model
             self._metadata = metadata
@@ -89,6 +89,47 @@ class WastePredictor:
                 self._model_version,
                 len(self._class_names),
             )
+
+    def _load_keras_model(self, model_path: Path, metadata: dict[str, Any]) -> keras.Model:
+        """Load a ``.keras`` artifact, with weights+architecture fallback.
+
+        Newer Keras versions serialize keys that older Docker images reject.
+        When ``load_model`` fails, rebuild EfficientNetB0 and load ``*.weights.h5``.
+        """
+        try:
+            return keras.models.load_model(model_path, compile=False)
+        except Exception as exc:  # noqa: BLE001 - fall back deliberately
+            weights_path = model_path.with_suffix(".weights.h5")
+            if not weights_path.exists():
+                # Convention: models/v1.3.keras -> models/v1.3.weights.h5
+                weights_path = model_path.parent / f"{model_path.stem}.weights.h5"
+            if not weights_path.exists():
+                raise RuntimeError(
+                    f"Failed to load {model_path} and no weights fallback at "
+                    f"{weights_path}: {exc}"
+                ) from exc
+
+            class_names = list(metadata.get("class_names") or [])
+            if not class_names:
+                raise ValueError("Active model metadata is missing class_names.")
+            dims = metadata.get("input_dimensions") or [224, 224, 3]
+            input_shape = (int(dims[0]), int(dims[1]), int(dims[2]))
+
+            from src.training.transfer_learning import build_transfer_model
+
+            logger.warning(
+                "Keras load_model failed (%s); rebuilding architecture and "
+                "loading weights from %s",
+                exc.__class__.__name__,
+                weights_path,
+            )
+            model = build_transfer_model(
+                num_classes=len(class_names),
+                input_shape=input_shape,
+                weights=None,
+            )
+            model.load_weights(weights_path)
+            return model
 
     def reload(self) -> None:
         """Force-reload the active production model (e.g. after retraining)."""

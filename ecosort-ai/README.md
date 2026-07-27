@@ -4,8 +4,8 @@ End-to-end **waste image classification** system that predicts categories such a
 
 This repository is structured for a full MLOps lifecycle: experimentation notebooks, a modular Python package, a FastAPI inference service, a React frontend (planned), retraining pipelines, Docker packaging, cloud deployment, monitoring, and Locust load testing.
 
-> **Current status:** Phase 1 — project initialization & environment setup.  
-> Model training, API prediction endpoints, and the frontend are intentionally **not** implemented yet.
+> **Current status:** API, React UI, retraining, Docker Compose scaling, and Locust load tests are in place.  
+> See `reports/metrics/LOCUST_RESULTS.md` for flood-request latency vs container count.
 
 ---
 
@@ -193,42 +193,39 @@ jupyter lab notebooks/
 
 ---
 
-## Quick verification (Phase 1)
+## Quick verification
 
 ```bash
-# Config / path smoke tests
-pytest
+# API
+uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+# then: http://127.0.0.1:8000/health  and  POST /predict with an image
 
-# Minimal API health shell (no prediction routes yet)
-uvicorn src.api.main:app --reload --host 0.0.0.0 --port 8000
+# Docker (Nginx load-balances N API replicas)
+docker compose up --build -d --scale api=1
+
+# Locust flood test (helper avoids the local locust/ folder name clash)
+powershell -File locust/run_locust.ps1 -Users 10 -RunTime 45s -CsvName locust_run
 ```
 
-Then visit `http://127.0.0.1:8000/health`.
+### Flood request results (Locust)
 
-### Docker (optional starter)
+| Docker API containers | /predict median latency | Failures | Req/s |
+| ---: | ---: | ---: | ---: |
+| 1 | 2300 ms | 0 | 2.70 |
+| 2 | 3300 ms | 0 | 1.62 |
+| 3 | 6100 ms | 0 | 1.25 |
 
-```bash
-cp .env.example .env
-docker compose up --build
-```
+Full tables, CSV/HTML reports, and interpretation: [`reports/metrics/LOCUST_RESULTS.md`](reports/metrics/LOCUST_RESULTS.md).
 
 ---
 
-## Future roadmap
+## Roadmap remaining
 
-| Phase | Focus |
+| Item | Status |
 | --- | --- |
-| **Phase 1** | Project structure & environment *(current)* |
-| **Phase 2** | Data understanding & exploration |
-| **Phase 3** | Preprocessing & augmentation pipelines |
-| **Phase 4** | Model design & training |
-| **Phase 5** | Evaluation & reporting |
-| **Phase 6** | FastAPI prediction service |
-| **Phase 7** | React frontend |
-| **Phase 8** | Retraining pipeline |
-| **Phase 9** | Monitoring dashboard |
-| **Phase 10** | Locust load testing |
-| **Phase 11** | Hardened Docker & cloud deployment |
+| Cloud deploy + live URL | Pending |
+| Demo video (YouTube) | Pending |
+| README polish for submission | In progress |
 
 ---
 

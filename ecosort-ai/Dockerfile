@@ -18,8 +18,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+# Slim API deps (excludes Jupyter / Locust) for faster, smaller images.
+COPY requirements-api.txt .
+RUN pip install --upgrade pip && pip install -r requirements-api.txt
 
 COPY . .
 
