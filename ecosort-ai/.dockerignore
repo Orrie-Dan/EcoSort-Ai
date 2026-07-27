@@ -1,0 +1,17 @@
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+.git
+.gitignore
+frontend/node_modules
+frontend/dist
+notebooks
+.pytest_cache
+.mypy_cache
+.ipynb_checkpoints
+logs
+reports/figures
+*.md
+.env

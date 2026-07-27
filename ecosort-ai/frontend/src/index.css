@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0f1c17;
+  --color-ink-muted: #3d5248;
+  --color-surface: #f4f7f5;
+  --color-surface-elevated: #ffffff;
+  --color-border: #d5e0da;
+  --color-border-strong: #b4c7bc;
+
+  --color-brand: #0d7a57;
+  --color-brand-dark: #065f46;
+  --color-brand-soft: #e6f5ef;
+  --color-accent: #c45c26;
+  --color-warn: #b45309;
+  --color-danger: #b91c1c;
+  --color-ok: #047857;
+
+  --shadow-panel: 0 1px 2px rgb(15 28 23 / 0.04), 0 8px 24px rgb(15 28 23 / 0.06);
+}
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply m-0 min-h-screen font-sans text-ink;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #d8efe6 0%, transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, #e8efe9 0%, transparent 50%),
+      linear-gradient(180deg, #eef3f0 0%, var(--color-surface) 40%, #e9efeb 100%);
+    background-attachment: fixed;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .panel {
+    @apply rounded-xl border border-border bg-surface-elevated shadow-[var(--shadow-panel)];
+  }
+
+  .page-title {
+    @apply font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl;
+  }
+
+  .page-subtitle {
+    @apply mt-1 text-sm text-ink-muted md:text-base;
+  }
+}

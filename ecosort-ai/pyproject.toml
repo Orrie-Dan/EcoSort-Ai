@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecosort-ai"
+version = "0.1.0"
+description = "End-to-end waste image classification system (Recyclable, Organic, Hazardous, Non-Recyclable)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "EcoSort AI Team" }
+]
+keywords = [
+    "machine-learning",
+    "computer-vision",
+    "waste-classification",
+    "tensorflow",
+    "fastapi",
+    "mlops",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "tensorflow>=2.15.0,<2.19.0",
+    "keras>=3.0.0,<3.9.0",
+    "numpy>=1.26.0,<2.1.0",
+    "pandas>=2.1.0,<2.3.0",
+    "scikit-learn>=1.4.0,<1.6.0",
+    "matplotlib>=3.8.0,<3.10.0",
+    "pillow>=10.2.0,<11.1.0",
+    "opencv-python>=4.9.0,<4.11.0",
+    "albumentations>=1.4.0,<1.5.0",
+    "tqdm>=4.66.0,<4.68.0",
+    "fastapi>=0.110.0,<0.116.0",
+    "uvicorn[standard]>=0.27.0,<0.35.0",
+    "python-multipart>=0.0.9,<0.1.0",
+    "pydantic>=2.6.0,<2.11.0",
+    "python-dotenv>=1.0.0,<1.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "jupyter>=1.0.0,<1.2.0",
+    "notebook>=7.0.0,<7.4.0",
+    "ipykernel>=6.29.0,<6.30.0",
+    "pytest>=8.0.0,<8.4.0",
+    "pytest-cov>=5.0.0,<6.1.0",
+    "locust>=2.24.0,<2.34.0",
+]
+
+[project.urls]
+Repository = "https://github.com/example/ecosort-ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

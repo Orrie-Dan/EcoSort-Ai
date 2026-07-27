@@ -1,0 +1,48 @@
+# EcoSort AI – local orchestration with scalable API replicas behind Nginx.
+#
+# Single container (baseline latency):
+#   docker compose up --build -d --scale api=1
+#
+# Multiple containers (compare Locust results):
+#   docker compose up --build -d --scale api=2
+#   docker compose up --build -d --scale api=3
+#
+# Locust against the load balancer:
+#   locust -f locust/locustfile.py --host http://127.0.0.1:8000
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # No fixed container_name so --scale works.
+    expose:
+      - "8000"
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      - ./locust/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+    restart: unless-stopped
