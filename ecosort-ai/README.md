@@ -230,7 +230,15 @@ Full tables, CSV/HTML reports, and interpretation: [`reports/metrics/LOCUST_RESU
 | Build | `pip install -r requirements-api.txt` |
 | Start | `bash scripts/start_api.sh` |
 
-Production weights (`models/v1.3.keras` + metadata) are tracked for demo deploys. If you keep weights out of git, package and host them instead:
+`scripts/start_api.sh` provisions artifacts then launches Uvicorn:
+
+1. `python scripts/fetch_production_model.py` — production weights
+2. `python scripts/fetch_training_data.py` — training corpus (optional for inference)
+3. `uvicorn …`
+
+#### Production model
+
+Weights (`models/v1.3.keras` + metadata) may be committed for demo deploys. If you keep weights out of git:
 
 ```bash
 python scripts/package_production_model.py
@@ -238,7 +246,57 @@ python scripts/package_production_model.py
 # MODEL_BUNDLE_URL=<public-zip-url>
 ```
 
+#### Training dataset (required for `POST /retrain`)
+
+Split CSVs and raw images are gitignored. On a fresh Render disk the retraining endpoint returns **503** until a dataset bundle is provisioned.
+
+**1. Create the bundle locally** (after Phase 2/3 splits exist):
+
+```bash
+python scripts/package_training_data.py
+# → artifacts/ecosort_training_dataset.zip
+# Layout inside the zip:
+#   data/raw/...
+#   data/processed/splits/{train,val,test}.csv
+#   data/processed/splits/split_metadata.json
+```
+
+Windows absolute paths in the CSVs are rewritten to portable `data/raw/...` paths automatically.
+
+**2. Upload the zip** to a public HTTPS location (GitHub Release, Drive direct link, S3/R2, etc.).
+
+**3. Configure Render env vars:**
+
+| Variable | Purpose |
+| --- | --- |
+| `DATASET_BUNDLE_URL` | Zip URL for training data (`TRAINING_DATA_URL` is an alias) |
+| `MODEL_BUNDLE_URL` | Optional zip URL for production weights |
+| `DATA_DIR` | Optional absolute data root (use with a Persistent Disk) |
+| `MODELS_DIR` | Optional absolute models root (persist promoted versions) |
+| `UPLOADS_DIR` | Optional labeled-upload root |
+
 Also set `CORS_ORIGINS` to include your Vercel URL.
+
+**4. Mount a Persistent Disk (recommended)**
+
+Ephemeral disks lose uploads and newly promoted models on every deploy.
+
+| Setting | Example |
+| --- | --- |
+| Mount path | `/var/data` |
+| `DATA_DIR` | `/var/data` |
+| `MODELS_DIR` | `/var/data/models` |
+| `UPLOADS_DIR` | `/var/data/uploads` |
+
+On boot, if splits are missing and `DATASET_BUNDLE_URL` is set, the start script downloads and validates the corpus. If the URL is **unset**, the API still boots for **inference**; only retraining stays unavailable.
+
+**5. Enable retraining**
+
+1. Confirm startup logs show split validation (`✓ Train split found`, images verified).
+2. Upload labeled images via `POST /upload-training-data` (optional).
+3. Call `POST /retrain` (start with `"dry_run": true`, then a small `"epochs"` value).
+
+> Note: `/retrain` is synchronous. Long jobs may hit Render’s HTTP request timeout on small plans; use short epoch counts for demos or run retrain from a worker/shell when needed.
 
 ### Frontend (Vercel)
 

@@ -75,11 +75,30 @@ class Settings(BaseModel):
     )
 
     # Optional path overrides (empty => use paths.py defaults)
-    data_dir: str = Field(default="", description="Override for data root directory.")
-    models_dir: str = Field(default="", description="Override for models root directory.")
+    data_dir: str = Field(
+        default="",
+        description="Override for data root directory (use a Render persistent disk mount).",
+    )
+    models_dir: str = Field(
+        default="",
+        description="Override for models root directory (persist promoted weights).",
+    )
     logs_dir: str = Field(default="", description="Override for logs directory.")
-    uploads_dir: str = Field(default="", description="Override for uploads directory.")
+    uploads_dir: str = Field(
+        default="",
+        description="Override for uploads directory (labeled retrain images).",
+    )
     reports_dir: str = Field(default="", description="Override for reports directory.")
+
+    # Cloud artifact URLs (Render / empty ephemeral disks)
+    dataset_bundle_url: str = Field(
+        default="",
+        description="Zip URL for training data (raw + processed/splits). Alias: TRAINING_DATA_URL.",
+    )
+    model_bundle_url: str = Field(
+        default="",
+        description="Zip URL for production model weights + metadata.",
+    )
 
     # Model / training defaults (consumed in later phases)
     model_name: str = Field(default="ecosort_classifier", description="Model artifact name.")
@@ -143,6 +162,10 @@ class Settings(BaseModel):
             logs_dir=_env("LOGS_DIR", ""),
             uploads_dir=_env("UPLOADS_DIR", ""),
             reports_dir=_env("REPORTS_DIR", ""),
+            dataset_bundle_url=(
+                _env("DATASET_BUNDLE_URL", "") or _env("TRAINING_DATA_URL", "")
+            ),
+            model_bundle_url=_env("MODEL_BUNDLE_URL", ""),
             model_name=_env("MODEL_NAME", "ecosort_classifier"),
             image_size=_env_int("IMAGE_SIZE", 224),
             batch_size=_env_int("BATCH_SIZE", 32),

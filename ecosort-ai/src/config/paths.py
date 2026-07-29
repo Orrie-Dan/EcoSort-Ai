@@ -45,6 +45,7 @@ def build_paths(settings: Settings | None = None) -> dict[str, Path]:
         "data": data_root,
         "raw_data": data_root / "raw",
         "processed_data": data_root / "processed",
+        "splits": data_root / "processed" / "splits",
         "uploads": uploads,
         "sample_predictions": data_root / "sample_predictions",
         "models": models_root,
@@ -68,6 +69,7 @@ _PATHS = build_paths()
 DATA_DIR: Path = _PATHS["data"]
 RAW_DATA_DIR: Path = _PATHS["raw_data"]
 PROCESSED_DATA_DIR: Path = _PATHS["processed_data"]
+SPLITS_DIR: Path = _PATHS["splits"]
 UPLOADS_DIR: Path = _PATHS["uploads"]
 SAMPLE_PREDICTIONS_DIR: Path = _PATHS["sample_predictions"]
 

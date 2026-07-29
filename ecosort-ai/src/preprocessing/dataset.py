@@ -76,7 +76,7 @@ def discover_class_directories(raw_root: Path) -> tuple[Path, list[Path]]:
     if not raw_root.exists():
         raise FileNotFoundError(
             f"Raw data directory not found: {raw_root}. "
-            "Place the dataset under data/raw/ before continuing."
+            f"Place the dataset under {raw_root} before continuing."
         )
     if not raw_root.is_dir():
         raise NotADirectoryError(f"Expected a directory at {raw_root}")

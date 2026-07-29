@@ -9,13 +9,14 @@ from uuid import uuid4
 
 import pandas as pd
 
-from src.config.paths import PROCESSED_DATA_DIR, PROJECT_ROOT, UPLOADS_DIR
+from src.config.paths import DATA_DIR, PROJECT_ROOT, SPLITS_DIR, UPLOADS_DIR
 from src.monitoring.logger import get_logger
 from src.prediction.preprocess import preprocess_config_from_metadata
 from src.retraining.retrain import run_training_cycle, save_candidate_model
 from src.retraining.validator import AcceptanceCriteria, validate_upload_tree
 from src.training.trainer import TrainConfig
 from src.utils.model_registry import load_active_metadata, promote_model
+from src.utils.training_data import normalize_split_path, resolve_image_path
 
 logger = get_logger("ecosort.retraining")
 
@@ -26,7 +27,7 @@ def _utc_now_iso() -> str:
 
 def _load_split_frames(split_dir: Path | None = None) -> dict[str, pd.DataFrame]:
     """Load train/val/test CSV manifests written during Phase 2/3."""
-    root = split_dir or (PROCESSED_DATA_DIR / "splits")
+    root = split_dir or SPLITS_DIR
     frames = {}
     for split in ("train", "val", "test"):
         path = root / f"{split}.csv"
@@ -35,13 +36,27 @@ def _load_split_frames(split_dir: Path | None = None) -> dict[str, pd.DataFrame]
         frame = pd.read_csv(path)
         if "path" not in frame.columns or "class_name" not in frame.columns:
             raise ValueError(f"Split CSV missing required columns: {path}")
-        # Normalize paths relative to project root when needed.
+        # Normalize Windows / absolute paths into resolvable filesystem paths.
         resolved_paths: list[str] = []
-        for raw in frame["path"].astype(str):
-            path_obj = Path(raw)
-            if not path_obj.is_absolute():
-                path_obj = (PROJECT_ROOT / path_obj).resolve()
-            resolved_paths.append(str(path_obj))
+        relative_hints = (
+            frame["relative_path"].astype(str)
+            if "relative_path" in frame.columns
+            else [None] * len(frame)
+        )
+        for raw, hint in zip(frame["path"].astype(str), relative_hints, strict=True):
+            hint_val = None if hint is None or str(hint) == "nan" else str(hint)
+            relative = normalize_split_path(
+                raw,
+                project_root=PROJECT_ROOT,
+                data_dir=DATA_DIR,
+                relative_hint=hint_val,
+            )
+            resolved = resolve_image_path(
+                relative,
+                project_root=PROJECT_ROOT,
+                data_dir=DATA_DIR,
+            )
+            resolved_paths.append(str(resolved))
         frame = frame.copy()
         frame["path"] = resolved_paths
         frames[split] = frame

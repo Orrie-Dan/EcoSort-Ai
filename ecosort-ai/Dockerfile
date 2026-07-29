@@ -25,7 +25,7 @@ RUN pip install --upgrade pip && pip install -r requirements-api.txt
 COPY . .
 
 # Ensure expected runtime directories exist
-RUN mkdir -p data/uploads models/trained models/metadata logs reports/metrics reports/figures
+RUN mkdir -p data/uploads data/raw data/processed/splits models/trained models/metadata logs reports/metrics reports/figures
 
 RUN chmod +x scripts/start_api.sh
 
