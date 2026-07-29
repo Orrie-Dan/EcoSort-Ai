@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from typing import Any
 
 from src.monitoring.metrics import get_metrics_collector
-from src.prediction.predictor import get_predictor
 
 
 def build_health_payload(*, attempt_model_load: bool = True) -> dict[str, Any]:
@@ -15,6 +14,10 @@ def build_health_payload(*, attempt_model_load: bool = True) -> dict[str, Any]:
     Args:
         attempt_model_load: When True, try to load the model if not already loaded.
     """
+    # Lazy import avoids circular dependency: predictor -> monitoring.logger
+    # -> monitoring.__init__ -> health -> predictor.
+    from src.prediction.predictor import get_predictor
+
     collector = get_metrics_collector()
     predictor = get_predictor()
     model_loaded = predictor.is_loaded

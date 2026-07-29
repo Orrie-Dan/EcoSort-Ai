@@ -130,6 +130,7 @@ reports/figures/**
 reports/metrics/**
 !reports/figures/.gitkeep
 !reports/metrics/.gitkeep
+!reports/metrics/LOCUST_RESULTS.md
 *.log
 
 # Cache

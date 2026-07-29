@@ -17,8 +17,8 @@ def test_package_metadata() -> None:
 def test_settings_defaults() -> None:
     """Default settings should expose expected waste classes."""
     settings = get_settings()
-    assert settings.num_classes == 4
-    assert "Recyclable" in settings.class_name_list()
+    assert settings.num_classes == 6
+    assert "plastic" in settings.class_name_list()
     assert settings.app_port == 8000
 
 

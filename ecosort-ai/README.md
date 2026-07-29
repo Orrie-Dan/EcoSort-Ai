@@ -5,6 +5,7 @@ End-to-end **waste image classification** system that predicts categories such a
 This repository is structured for a full MLOps lifecycle: experimentation notebooks, a modular Python package, a FastAPI inference service, a React frontend (planned), retraining pipelines, Docker packaging, cloud deployment, monitoring, and Locust load testing.
 
 > **Current status:** API, React UI, retraining, Docker Compose scaling, and Locust load tests are in place.  
+> Demo video: [youtu.be/B5pKP4FQm_s](https://youtu.be/B5pKP4FQm_s).  
 > See `reports/metrics/LOCUST_RESULTS.md` for flood-request latency vs container count.
 
 ---
@@ -64,36 +65,38 @@ ecosort-ai/
 ├── README.md
 ├── .gitignore
 ├── .env.example
-├── requirements.txt
+├── requirements.txt / requirements-api.txt
 ├── pyproject.toml
-├── docker-compose.yml
-├── Dockerfile
-├── notebooks/                 # Experimentation notebooks
+├── docker-compose.yml / Dockerfile
+├── notebooks/                 # EDA + end-to-end pipeline notebook
 ├── data/
 │   ├── raw/                   # Original datasets
-│   ├── processed/             # Cleaned / ready-to-train data
-│   ├── uploads/               # Runtime API uploads
+│   ├── processed/             # Splits & processed manifests
+│   ├── uploads/               # Runtime labeled uploads
 │   └── sample_predictions/    # Example prediction artifacts
-├── models/
+├── models/                    # Active production: v1.3.keras (+ weights fallback)
 │   ├── checkpoints/           # Training checkpoints
-│   ├── trained/               # Final model artifacts
-│   └── metadata/              # Model cards / version metadata
-├── logs/                      # Application & training logs
+│   ├── trained/               # Legacy / convenience copies
+│   └── metadata/              # active.json + version metadata
+├── logs/
 ├── reports/
-│   ├── figures/               # Plots and visuals
-│   └── metrics/               # Evaluation metric dumps
-├── tests/                     # Automated tests
+│   ├── figures/
+│   └── metrics/               # Incl. LOCUST_RESULTS.md
+├── tests/
+├── scripts/                   # Fetch/package artifacts, train_phase3, API start
 ├── src/
-│   ├── config/                # Settings & canonical paths
-│   ├── preprocessing/         # Dataset / augmentation (later)
-│   ├── training/              # Model training (later)
-│   ├── prediction/            # Inference (later)
-│   ├── retraining/            # Retrain pipelines (later)
-│   ├── api/                   # FastAPI app shell
-│   ├── monitoring/            # Logging & metrics helpers
-│   └── utils/                 # Shared helpers
-├── frontend/                  # React app (later)
-└── locust/                    # Load-test scenarios
+│   ├── config/
+│   ├── preprocessing/
+│   ├── training/
+│   ├── prediction/
+│   ├── retraining/
+│   ├── api/
+│   ├── services/
+│   ├── monitoring/
+│   └── utils/
+├── frontend/                  # React (Vite) UI
+├── locust/                    # Load-test scenarios
+└── artifacts/                 # Regenerated zip bundles (gitignored)
 ```
 
 ---
@@ -182,14 +185,12 @@ Or:
 jupyter lab notebooks/
 ```
 
-4. Open notebooks in order:
+4. Open notebooks:
 
 | Notebook | Purpose |
 | --- | --- |
 | `01_data_exploration.ipynb` | Dataset inventory & EDA |
-| `02_preprocessing.ipynb` | Preprocessing & augmentation |
-| `03_model_training.ipynb` | Model training experiments |
-| `04_model_evaluation.ipynb` | Metrics & report generation |
+| `ecosort_ai_end_to_end_ml_pipeline.ipynb` | Full pipeline: preprocess, train, evaluate, version |
 
 ---
 
@@ -308,12 +309,18 @@ On boot, if splits are missing and `DATASET_BUNDLE_URL` is set, the start script
 
 ---
 
+## Demo video
+
+[EcoSort AI demo on YouTube](https://youtu.be/B5pKP4FQm_s)
+
+---
+
 ## Roadmap remaining
 
 | Item | Status |
 | --- | --- |
 | Cloud deploy + live URL | Pending |
-| Demo video (YouTube) | Pending |
+| Demo video (YouTube) | Done — [youtu.be/B5pKP4FQm_s](https://youtu.be/B5pKP4FQm_s) |
 | README polish for submission | In progress |
 
 ---

@@ -12,12 +12,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR ${APP_HOME}
 
-# System deps commonly needed by OpenCV / image libraries
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1 \
-    libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
-
 # Slim API deps (excludes Jupyter / Locust) for faster, smaller images.
 COPY requirements-api.txt .
 RUN pip install --upgrade pip && pip install -r requirements-api.txt
