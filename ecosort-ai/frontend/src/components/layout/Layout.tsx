@@ -1,26 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getHealth } from '../../services/api'
-import { Navbar } from './Navbar'
-import { Sidebar } from './Sidebar'
+import { ApiStatusDot, Sidebar, TabBar } from './Sidebar'
 
-const PAGE_META: Record<string, { title: string; subtitle: string }> = {
-  '/': {
-    title: 'Operations Dashboard',
-    subtitle: 'Model health, runtime metrics, and prediction analytics',
-  },
-  '/predict': {
-    title: 'Image Prediction',
-    subtitle: 'Classify waste images with the production model',
-  },
-  '/training': {
-    title: 'Training & Retraining',
-    subtitle: 'Upload labeled data and trigger controlled retraining',
-  },
-  '/model': {
-    title: 'Model Information',
-    subtitle: 'Architecture, classes, and evaluation metrics',
-  },
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'Dashboard',
+  '/predict': 'Classify',
+  '/training': 'Training',
+  '/model': 'Model',
 }
 
 interface LayoutProps {
@@ -31,13 +18,8 @@ interface LayoutProps {
 
 export function Layout({ children, onRefresh, refreshing }: LayoutProps) {
   const location = useLocation()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [apiOnline, setApiOnline] = useState<boolean | null>(null)
-
-  const meta = PAGE_META[location.pathname] ?? {
-    title: 'EcoSort AI',
-    subtitle: 'ML platform',
-  }
+  const title = PAGE_TITLES[location.pathname] ?? 'EcoSort'
 
   useEffect(() => {
     let cancelled = false
@@ -61,18 +43,29 @@ export function Layout({ children, onRefresh, refreshing }: LayoutProps) {
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Navbar
-          title={meta.title}
-          subtitle={meta.subtitle}
-          apiOnline={apiOnline}
-          onMenuClick={() => setSidebarOpen(true)}
-          onRefresh={onRefresh}
-          refreshing={refreshing}
-        />
-        <main className="flex-1 px-4 py-5 md:px-6 md:py-6">{children}</main>
-      </div>
+      <Sidebar apiOnline={apiOnline} />
+      <main className="min-w-0 flex-1 px-5 pt-8 pb-28 md:px-10 lg:pt-12 lg:pb-16">
+        <div className="mx-auto max-w-5xl">
+          <header className="mb-8 flex items-end justify-between gap-4">
+            <h1 className="large-title">{title}</h1>
+            <div className="flex items-center gap-4 pb-1.5">
+              <ApiStatusDot apiOnline={apiOnline} />
+              {onRefresh ? (
+                <button
+                  type="button"
+                  onClick={onRefresh}
+                  disabled={refreshing}
+                  className="btn-plain"
+                >
+                  {refreshing ? 'Refreshing…' : 'Refresh'}
+                </button>
+              ) : null}
+            </div>
+          </header>
+          {children}
+        </div>
+      </main>
+      <TabBar />
     </div>
   )
 }

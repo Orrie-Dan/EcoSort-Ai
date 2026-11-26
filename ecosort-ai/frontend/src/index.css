@@ -1,64 +1,172 @@
 @import "tailwindcss";
 
+/*
+ * EcoSort AI — dark design system in the spirit of Apple's dark mode.
+ *
+ * Depth comes from layered greys (black page, raised cards), not glows or
+ * borders. One accent colour. Type does the hierarchy. Motion is brief and
+ * functional only.
+ */
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Sora", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-ink: #0f1c17;
-  --color-ink-muted: #3d5248;
-  --color-surface: #f4f7f5;
-  --color-surface-elevated: #ffffff;
-  --color-border: #d5e0da;
-  --color-border-strong: #b4c7bc;
+  /* Backgrounds, from page to most raised. */
+  --color-page: #000000;
+  --color-card: #1c1c1e;
+  --color-raised: #2c2c2e;
+  --color-pressed: #3a3a3c;
 
-  --color-brand: #0d7a57;
-  --color-brand-dark: #065f46;
-  --color-brand-soft: #e6f5ef;
-  --color-accent: #c45c26;
-  --color-warn: #b45309;
-  --color-danger: #b91c1c;
-  --color-ok: #047857;
+  /* Labels. */
+  --color-label: #f5f5f7;
+  --color-label-2: #a1a1a6;
+  --color-label-3: #6e6e73;
+  --color-separator: rgb(255 255 255 / 0.1);
 
-  --shadow-panel: 0 1px 2px rgb(15 28 23 / 0.04), 0 8px 24px rgb(15 28 23 / 0.06);
+  /* The one accent, plus system status colours. */
+  --color-accent: #30d158;
+  --color-blue: #0a84ff;
+  --color-red: #ff453a;
+  --color-yellow: #ffd60a;
+  --color-gray: #8e8e93;
+
+  --radius-card: 18px;
+  --radius-control: 10px;
+
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @layer base {
   html {
     @apply antialiased;
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply m-0 min-h-screen font-sans text-ink;
-    background:
-      radial-gradient(1200px 600px at 10% -10%, #d8efe6 0%, transparent 55%),
-      radial-gradient(900px 500px at 100% 0%, #e8efe9 0%, transparent 50%),
-      linear-gradient(180deg, #eef3f0 0%, var(--color-surface) 40%, #e9efeb 100%);
-    background-attachment: fixed;
+    @apply m-0 min-h-screen bg-page font-sans text-[15px] leading-[1.47] text-label;
+    letter-spacing: -0.01em;
+    font-feature-settings: "cv11", "ss01";
   }
 
   #root {
     @apply min-h-screen;
   }
 
+  ::selection {
+    background: rgb(10 132 255 / 0.45);
+  }
+
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand;
+    outline: 3px solid rgb(10 132 255 / 0.6);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
   }
 }
 
-@layer utilities {
-  .font-display {
-    font-family: var(--font-display);
+@utility card {
+  @apply rounded-[var(--radius-card)] bg-card;
+}
+
+@utility pill {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-medium transition-[background-color,opacity,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-35;
+}
+
+@layer components {
+  /* Large page title, as in iOS/macOS. */
+  .large-title {
+    @apply font-display text-[34px] leading-[1.12] font-bold tracking-[-0.025em];
   }
 
-  .panel {
-    @apply rounded-xl border border-border bg-surface-elevated shadow-[var(--shadow-panel)];
+  .title {
+    @apply font-display text-[22px] leading-tight font-semibold tracking-[-0.02em];
   }
 
-  .page-title {
-    @apply font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl;
+  .headline {
+    @apply text-[17px] font-semibold tracking-[-0.015em];
   }
 
-  .page-subtitle {
-    @apply mt-1 text-sm text-ink-muted md:text-base;
+  /* Grey caption above a group, like iOS Settings section headers. */
+  .section-label {
+    @apply mb-2 px-4 text-[13px] font-normal text-label-2;
+  }
+
+  .footnote {
+    @apply text-[13px] text-label-2;
+  }
+
+  /* Inset grouped list: rows separated by hairlines, inset from the left. */
+  .group-list {
+    @apply card overflow-hidden;
+  }
+  .group-row {
+    @apply relative flex min-h-11 items-center justify-between gap-4 px-4 py-2.5;
+  }
+  .group-list > * + *::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 0;
+    height: 1px;
+    transform: scaleY(0.5);
+    background: var(--color-separator);
+  }
+  .group-row > :first-child {
+    @apply text-label;
+  }
+  .group-row > :last-child:not(:first-child) {
+    @apply text-right text-label-2 tabular-nums;
+  }
+
+  .btn-primary {
+    @apply pill bg-label text-black hover:bg-white;
+  }
+  .btn-secondary {
+    @apply pill bg-raised text-label hover:bg-pressed;
+  }
+  .btn-plain {
+    @apply inline-flex items-center gap-1.5 rounded-md px-1 text-[15px] text-blue transition-opacity hover:opacity-75 disabled:pointer-events-none disabled:opacity-35;
+  }
+
+  .field {
+    @apply w-full rounded-[var(--radius-control)] bg-raised px-3.5 py-2.5 text-[15px] text-label outline-none placeholder:text-label-3 focus:ring-2 focus:ring-blue/60 disabled:opacity-40;
+  }
+
+  .alert {
+    @apply card flex items-start gap-3 px-4 py-3 text-[15px];
+  }
+
+  .skeleton {
+    @apply rounded-md bg-raised;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+
+  .progress {
+    @apply h-1 overflow-hidden rounded-full bg-raised;
+  }
+  .progress > div {
+    @apply h-full rounded-full bg-label transition-[width] duration-300 ease-[var(--ease-out)];
+  }
+
+  .dot {
+    @apply inline-block h-2 w-2 shrink-0 rounded-full;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
   }
 }

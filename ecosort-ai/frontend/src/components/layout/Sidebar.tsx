@@ -1,87 +1,113 @@
 import { NavLink } from 'react-router-dom'
-import {
-  Activity,
-  BrainCircuit,
-  LayoutDashboard,
-  Recycle,
-  Sparkles,
-  X,
-} from 'lucide-react'
+import { BrainCircuit, LayoutGrid, ScanLine, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import { getApiBaseUrl } from '../../services/api'
 
-const navItems = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/predict', label: 'Prediction', icon: Sparkles },
-  { to: '/training', label: 'Training', icon: Activity },
-  { to: '/model', label: 'Model Info', icon: BrainCircuit },
-]
-
-interface SidebarProps {
-  open: boolean
-  onClose: () => void
+interface NavItem {
+  to: string
+  label: string
+  icon: LucideIcon
+  end?: boolean
 }
 
-export function Sidebar({ open, onClose }: SidebarProps) {
+const NAV_ITEMS: NavItem[] = [
+  { to: '/predict', label: 'Classify', icon: ScanLine },
+  { to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
+  { to: '/training', label: 'Training', icon: SlidersHorizontal },
+  { to: '/model', label: 'Model', icon: BrainCircuit },
+]
+
+function statusLabel(apiOnline: boolean | null) {
+  if (apiOnline === null) return 'Connecting…'
+  return apiOnline ? 'Connected' : 'Offline'
+}
+
+function statusColor(apiOnline: boolean | null) {
+  if (apiOnline === null) return 'bg-label-3'
+  return apiOnline ? 'bg-accent' : 'bg-red'
+}
+
+/** Desktop sidebar, styled after macOS source lists. */
+export function Sidebar({ apiOnline }: { apiOnline: boolean | null }) {
   return (
-    <>
-      <div
-        className={`fixed inset-0 z-30 bg-ink/40 transition-opacity lg:hidden ${
-          open ? 'opacity-100' : 'pointer-events-none opacity-0'
-        }`}
-        onClick={onClose}
-        aria-hidden={!open}
-      />
+    <aside
+      className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-separator px-3 pt-6 pb-4 lg:flex"
+      aria-label="Main navigation"
+    >
+      <div className="mb-6 px-3">
+        <p className="headline">EcoSort</p>
+        <p className="footnote">Waste classification</p>
+      </div>
 
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-[#0f1c17] text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
-          open ? 'translate-x-0' : '-translate-x-full'
-        }`}
-        aria-label="Main navigation"
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand shadow-lg shadow-brand/30">
-              <Recycle className="h-5 w-5" aria-hidden />
-            </div>
-            <div>
-              <p className="font-display text-base font-semibold tracking-tight">EcoSort AI</p>
-              <p className="text-xs text-white/55">ML Operations</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="rounded-md p-1.5 text-white/70 hover:bg-white/10 lg:hidden"
-            onClick={onClose}
-            aria-label="Close navigation"
+      <nav className="flex-1 space-y-0.5">
+        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-1.5 text-[15px] transition-colors duration-150 ${
+                isActive ? 'bg-raised text-label' : 'text-label-2 hover:text-label'
+              }`
+            }
           >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+            {({ isActive }) => (
+              <>
+                <Icon
+                  className={`h-[18px] w-[18px] ${isActive ? 'text-accent' : ''}`}
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+                {label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {navItems.map(({ to, label, icon: Icon, end }) => (
+      <div className="px-3" title={getApiBaseUrl()}>
+        <p className="flex items-center gap-2 text-[13px] text-label-2" role="status">
+          <span className={`dot ${statusColor(apiOnline)}`} aria-hidden />
+          {statusLabel(apiOnline)}
+        </p>
+      </div>
+    </aside>
+  )
+}
+
+/** Mobile tab bar, styled after iOS. */
+export function TabBar() {
+  return (
+    <nav
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-separator bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      aria-label="Main navigation"
+    >
+      <ul className="mx-auto flex max-w-md">
+        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+          <li key={to} className="flex-1">
             <NavLink
-              key={to}
               to={to}
               end={end}
-              onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-brand text-white shadow-md shadow-brand/25'
-                    : 'text-white/70 hover:bg-white/8 hover:text-white'
+                `flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[10px] font-medium ${
+                  isActive ? 'text-accent' : 'text-label-3'
                 }`
               }
             >
-              <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden />
+              <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden />
               {label}
             </NavLink>
-          ))}
-        </nav>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
 
-        <div className="border-t border-white/10 px-5 py-4 text-xs text-white/45">
-          Waste classification platform
-        </div>
-      </aside>
-    </>
+export function ApiStatusDot({ apiOnline }: { apiOnline: boolean | null }) {
+  return (
+    <span className="flex items-center gap-1.5 text-[13px] text-label-2 lg:hidden" role="status">
+      <span className={`dot ${statusColor(apiOnline)}`} aria-hidden />
+      {statusLabel(apiOnline)}
+    </span>
   )
 }

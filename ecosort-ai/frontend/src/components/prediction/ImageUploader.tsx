@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState, type DragEvent, type ChangeEvent } from 'react'
-import { ImagePlus, Upload } from 'lucide-react'
+import { useCallback, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { ImagePlus } from 'lucide-react'
 
 interface ImageUploaderProps {
   file: File | null
@@ -9,6 +9,13 @@ interface ImageUploaderProps {
 }
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/bmp'
+const MAX_BYTES = 15 * 1024 * 1024
+
+function formatSize(bytes: number): string {
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.round(bytes / 1024)} KB`
+}
 
 export function ImageUploader({
   file,
@@ -28,11 +35,11 @@ export function ImageUploader({
         return
       }
       if (!next.type.startsWith('image/')) {
-        setLocalError('Please upload an image file (JPEG, PNG, WebP, etc.).')
+        setLocalError('That file isn’t an image. Use a JPEG, PNG or WebP photo.')
         return
       }
-      if (next.size > 15 * 1024 * 1024) {
-        setLocalError('Image is too large. Maximum size is 15 MB.')
+      if (next.size > MAX_BYTES) {
+        setLocalError(`That image is ${formatSize(next.size)}. The limit is 15 MB.`)
         return
       }
       onFileSelect(next)
@@ -40,87 +47,93 @@ export function ImageUploader({
     [onFileSelect],
   )
 
-  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
-    validateAndSet(event.target.files?.[0])
+  const openPicker = () => {
+    if (!disabled) inputRef.current?.click()
   }
 
-  const onDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault()
-    setDragging(false)
-    if (disabled) return
-    validateAndSet(event.dataTransfer.files?.[0])
+  const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    validateAndSet(event.target.files?.[0])
+    event.target.value = ''
+  }
+
+  const dragHandlers = {
+    onDragOver: (e: DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      if (!disabled) setDragging(true)
+    },
+    onDragLeave: () => setDragging(false),
+    onDrop: (e: DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      setDragging(false)
+      if (!disabled) validateAndSet(e.dataTransfer.files?.[0])
+    },
   }
 
   return (
-    <div className="space-y-3">
-      <div
-        role="button"
-        tabIndex={0}
-        aria-disabled={disabled}
-        onKeyDown={(e) => {
-          if (disabled) return
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            inputRef.current?.click()
-          }
-        }}
-        onDragOver={(e) => {
-          e.preventDefault()
-          if (!disabled) setDragging(true)
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-        onClick={() => !disabled && inputRef.current?.click()}
-        className={`relative flex min-h-56 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed px-4 py-8 transition ${
-          dragging
-            ? 'border-brand bg-brand-soft'
-            : 'border-border-strong bg-surface hover:border-brand/50'
-        } ${disabled ? 'pointer-events-none opacity-60' : ''}`}
-      >
-        {previewUrl ? (
-          <img
-            src={previewUrl}
-            alt={file?.name ? `Preview of ${file.name}` : 'Selected waste image preview'}
-            className="max-h-64 w-full object-contain"
-          />
-        ) : (
-          <>
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand">
-              <ImagePlus className="h-6 w-6" aria-hidden />
-            </div>
-            <p className="font-medium text-ink">Drop a waste image here</p>
-            <p className="mt-1 text-sm text-ink-muted">or click to browse · JPEG, PNG, WebP</p>
-          </>
-        )}
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPT}
-          className="sr-only"
-          onChange={onChange}
-          disabled={disabled}
-        />
-      </div>
+    <div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={ACCEPT}
+        className="sr-only"
+        onChange={onChange}
+        disabled={disabled}
+        tabIndex={-1}
+        aria-hidden
+      />
 
-      {file ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
-          <span className="truncate">
-            <Upload className="mr-1.5 inline h-4 w-4" aria-hidden />
-            {file.name} · {(file.size / 1024).toFixed(1)} KB
-          </span>
-          <button
-            type="button"
-            className="text-sm font-medium text-danger hover:underline"
-            onClick={() => onFileSelect(null)}
-            disabled={disabled}
+      {previewUrl && file ? (
+        <div {...dragHandlers}>
+          <div
+            className={`card flex aspect-[4/3] items-center justify-center overflow-hidden transition-shadow ${
+              dragging ? 'ring-2 ring-blue' : ''
+            }`}
           >
-            Remove
+            <img
+              src={previewUrl}
+              alt={`Photo to classify: ${file.name}`}
+              className={`h-full w-full object-contain transition-opacity duration-300 ${disabled ? 'opacity-60' : ''}`}
+            />
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-3 px-1">
+            <p className="min-w-0 truncate text-[13px] text-label-2">
+              {file.name} · {formatSize(file.size)}
+            </p>
+            <div className="flex shrink-0 items-center gap-4">
+              <button type="button" className="btn-plain" onClick={openPicker} disabled={disabled}>
+                Replace
+              </button>
+              <button
+                type="button"
+                className="btn-plain text-red"
+                onClick={() => onFileSelect(null)}
+                disabled={disabled}
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div
+          {...dragHandlers}
+          className={`card flex aspect-[4/3] flex-col items-center justify-center gap-4 px-6 text-center transition-colors duration-200 ${
+            dragging ? 'bg-raised ring-2 ring-blue' : ''
+          } ${disabled ? 'opacity-40' : ''}`}
+        >
+          <ImagePlus className="h-10 w-10 text-label-3" strokeWidth={1.25} aria-hidden />
+          <div>
+            <p className="headline">Add a photo of the item</p>
+            <p className="footnote mt-1">Drag it here, or choose a file. JPEG, PNG or WebP, up to 15 MB.</p>
+          </div>
+          <button type="button" className="btn-secondary" onClick={openPicker} disabled={disabled}>
+            Choose Photo
           </button>
         </div>
-      ) : null}
+      )}
 
       {localError ? (
-        <p className="text-sm text-danger" role="alert">
+        <p className="mt-3 px-1 text-[13px] text-red" role="alert">
           {localError}
         </p>
       ) : null}

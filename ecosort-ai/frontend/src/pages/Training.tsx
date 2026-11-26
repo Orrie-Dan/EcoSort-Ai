@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, Upload } from 'lucide-react'
 import { Layout } from '../components/layout/Layout'
 import { DatasetUploader } from '../components/training/DatasetUploader'
 import { RetrainButton } from '../components/training/RetrainButton'
@@ -11,6 +10,7 @@ import {
   uploadTrainingData,
 } from '../services/api'
 import type { RetrainResponse, UploadSummaryResponse } from '../types/model'
+import { titleCase } from '../utils/format'
 
 export function Training() {
   const [className, setClassName] = useState('plastic')
@@ -92,8 +92,8 @@ export function Training() {
 
   return (
     <Layout onRefresh={() => void refreshVersion()} refreshing={retraining}>
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
+        <div>
           <DatasetUploader
             className={className}
             onClassNameChange={setClassName}
@@ -108,38 +108,50 @@ export function Training() {
             type="button"
             onClick={() => void handleUpload()}
             disabled={uploading || retraining || files.length === 0}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-brand bg-white px-4 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-secondary mt-6 w-full py-3"
           >
-            <Upload className="h-4 w-4" aria-hidden />
-            {uploading ? 'Uploading…' : 'Upload training data'}
+            {uploading
+              ? 'Uploading…'
+              : files.length
+                ? `Upload ${files.length} ${files.length === 1 ? 'Image' : 'Images'}`
+                : 'Upload Images'}
           </button>
+          <p className="footnote mt-3 text-center">Uploading doesn’t start retraining.</p>
 
           {uploadError ? (
-            <div
-              className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger"
-              role="alert"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <span>{uploadError}</span>
-            </div>
+            <p className="mt-4 px-1 text-[13px] text-red" role="alert">
+              {uploadError}
+            </p>
           ) : null}
 
           {uploadSummary ? (
-            <div className="flex items-start gap-2 rounded-lg border border-ok/30 bg-ok/5 px-3 py-2 text-sm text-ok">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <div>
-                <p className="font-semibold">Upload complete</p>
-                <p className="mt-0.5 text-ok/90">
-                  Accepted {uploadSummary.accepted} · Rejected {uploadSummary.rejected} · Duplicates{' '}
-                  {uploadSummary.duplicates}
-                  {uploadSummary.class_name ? ` · Class: ${uploadSummary.class_name}` : ''}
-                </p>
-              </div>
+            <div className="mt-6" role="status">
+              <h3 className="section-label">Last upload</h3>
+              <dl className="group-list">
+                <div className="group-row">
+                  <dt>Accepted</dt>
+                  <dd>{uploadSummary.accepted}</dd>
+                </div>
+                <div className="group-row">
+                  <dt>Rejected</dt>
+                  <dd>{uploadSummary.rejected}</dd>
+                </div>
+                <div className="group-row">
+                  <dt>Duplicates</dt>
+                  <dd>{uploadSummary.duplicates}</dd>
+                </div>
+                {uploadSummary.class_name ? (
+                  <div className="group-row">
+                    <dt>Material</dt>
+                    <dd>{titleCase(uploadSummary.class_name)}</dd>
+                  </div>
+                ) : null}
+              </dl>
             </div>
           ) : null}
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-10">
           <RetrainButton
             onClick={() => void handleRetrain()}
             loading={retraining}

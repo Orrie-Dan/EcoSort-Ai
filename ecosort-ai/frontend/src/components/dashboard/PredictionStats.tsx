@@ -1,57 +1,52 @@
-import { Clock3, Images, Radar, Timer } from 'lucide-react'
 import type { RuntimeMetrics } from '../../types/model'
-import { formatMs, formatUptime } from '../../utils/format'
-import { MetricCard } from './MetricCard'
+import { formatUptime } from '../../utils/format'
 
 interface PredictionStatsProps {
   runtime: RuntimeMetrics | null
   loading?: boolean
 }
 
+function formatLatency(ms: number | null | undefined): string {
+  if (ms == null || Number.isNaN(ms)) return '—'
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`
+}
+
+/** Summary row of runtime numbers. */
 export function PredictionStats({ runtime, loading }: PredictionStatsProps) {
-  const cards = [
+  const pending = Boolean(loading && !runtime)
+  const stats = [
     {
-      label: 'Total predictions',
-      value: loading && !runtime ? '…' : String(runtime?.total_predictions ?? 0),
-      hint: runtime?.failed_predictions
-        ? `${runtime.failed_predictions} failed`
-        : 'Successful inferences',
-      icon: Radar,
-      tone: 'brand' as const,
+      label: 'Predictions',
+      value: String(runtime?.total_predictions ?? 0),
+      note: runtime?.failed_predictions ? `${runtime.failed_predictions} failed` : null,
     },
-    {
-      label: 'Average latency',
-      value: loading && !runtime ? '…' : formatMs(runtime?.average_prediction_time_ms),
-      hint: 'Mean prediction time',
-      icon: Timer,
-      tone: 'default' as const,
-    },
-    {
-      label: 'Model uptime',
-      value: loading && !runtime ? '…' : formatUptime(runtime?.uptime_seconds),
-      hint: 'API process uptime',
-      icon: Clock3,
-      tone: 'ok' as const,
-    },
-    {
-      label: 'Images processed',
-      value:
-        loading && !runtime
-          ? '…'
-          : String(
-              (runtime?.total_predictions ?? 0) + (runtime?.total_uploaded_files ?? 0),
-            ),
-      hint: `${runtime?.total_uploaded_files ?? 0} training uploads`,
-      icon: Images,
-      tone: 'default' as const,
-    },
+    { label: 'Avg. latency', value: formatLatency(runtime?.average_prediction_time_ms), note: null },
+    { label: 'Uptime', value: formatUptime(runtime?.uptime_seconds), note: null },
+    { label: 'Training images', value: String(runtime?.total_uploaded_files ?? 0), note: null },
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map((card) => (
-        <MetricCard key={card.label} {...card} />
+    <dl className="card grid grid-cols-2 md:grid-cols-4">
+      {stats.map((stat, i) => (
+        <div
+          key={stat.label}
+          className={`px-5 py-4 ${i % 2 === 1 ? 'border-l border-separator' : ''} ${
+            i >= 2 ? 'border-t border-separator md:border-t-0' : ''
+          } ${i === 2 ? 'md:border-l' : ''}`}
+        >
+          <dt className="footnote">{stat.label}</dt>
+          <dd className="mt-1">
+            {pending ? (
+              <span className="skeleton block h-7 w-16" aria-busy="true" />
+            ) : (
+              <span className="font-display text-[28px] leading-tight font-semibold tracking-[-0.02em] tabular-nums">
+                {stat.value}
+              </span>
+            )}
+            {stat.note ? <span className="footnote ml-2 text-red">{stat.note}</span> : null}
+          </dd>
+        </div>
       ))}
-    </div>
+    </dl>
   )
 }
